@@ -1,0 +1,4 @@
+RewriteEngine On
+
+RewriteRule ^orders/?$ index.php [QSA,L]
+RewriteRule ^register/?$ index.php [QSA,L]

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forma</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css">
+
+<style>
+  .slick-slide img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+    border-radius:12px;
+  }
+  @media (max-width: 576px){
+    .slick-slide img{ height:160px; }
+  }
+</style>
+
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h1 class="h4 mb-3">Unos korisnika:</h1>
+
+          <form id="userForm" novalidate>
+
+            <div class="mb-3">
+              <label class="form-label">Ime</label>
+              <input type="text" class="form-control" id="firstname" name="firstname" required>
+              <div class="invalid-feedback">Ime je obavezno, minimum 2 slova.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Prezime</label>
+              <input type="text" class="form-control" id="lastname" name="lastname" required>
+              <div class="invalid-feedback">Prezime je obavezno, minimum 2 slova.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Pol</label>
+              <select class="form-select" id="gender" name="gender" required>
+                <option value="">Izaberite pol:</option>
+                <option value="M">Muški</option>
+                <option value="Z">Ženski</option>
+              </select>
+              <div class="invalid-feedback">Izaberi pol.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Godina rođenja</label>
+              <input type="number" class="form-control" id="birthYear" name="birthYear" required>
+              <div class="invalid-feedback">Unesite validnu godinu.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Adresa</label>
+              <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+              <div class="invalid-feedback">Adresa je obavezna, minimum 5 karaktera.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Grad</label>
+              <select class="form-select" id="city" name="city" required>
+                <option value="">Izaberite grad:</option>
+                <option value="Beograd">Beograd</option>
+                <option value="Novi Sad">Novi Sad</option>
+                <option value="Niš">Niš</option>
+                <option value="Kragujevac">Kragujevac</option>
+                <option value="Čačak">Čačak</option>
+                <option value="Trstenik">Trstenik</option>
+                <option value="Drugo">Drugo</option>
+              </select>
+              <div class="invalid-feedback">Izaberite grad.</div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" value="1" id="agree" name="agree" required>
+              <label class="form-check-label" for="agree">
+                Podaci su tačni.
+              </label>
+              <div class="invalid-feedback">Čekirati potvrdu.</div>
+            </div>
+
+            <button class="btn btn-primary w-100" type="submit" id="submitBtn">
+              POŠALJI
+            </button>
+
+            <div class="mt-3" id="serverError" style="display:none;">
+              <div class="alert alert-danger mb-0"></div>
+            </div>
+          </form>
+
+          <hr class="my-4">
+
+<div class="my-slider">
+  <div><img src="ph/Slika1.jpg" alt="Slika 1"></div>
+  <div><img src="ph/Slika2.jpg" alt="Slika 2"></div>
+  <div><img src="ph/Slika3.jpg" alt="Slika 3"></div>
+</div>
+
+
+          <div id="resultBox" style="display:none;">
+            <div class="alert alert-success">
+              <strong>Uspešno poslato!</strong>
+            </div>
+
+            <h2 class="h6">Poslate vrednosti:</h2>
+            <pre class="bg-light border rounded p-3 mb-0" id="sentValues"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("userForm");
+  const serverErrorWrap = document.getElementById("serverError");
+  const serverErrorBox = serverErrorWrap.querySelector(".alert");
+  const resultBox = document.getElementById("resultBox");
+  const sentValues = document.getElementById("sentValues");
+  const submitBtn = document.getElementById("submitBtn");
+
+  function showServerError(msg) {
+    serverErrorBox.textContent = msg;
+    serverErrorWrap.style.display = "block";
+  }
+
+  function clearServerError() {
+    serverErrorWrap.style.display = "none";
+    serverErrorBox.textContent = "";
+  }
+
+  function validateJS(data) {
+    const errors = {};
+
+    if (!data.firstname || data.firstname.trim().length < 2) errors.firstname = "Ime min 2 slova";
+    if (!data.lastname || data.lastname.trim().length < 2) errors.lastname = "Prezime min 2 slova";
+
+    if (!data.gender) errors.gender = "Pol obavezan";
+
+    const year = Number(data.birthYear);
+    if (!year || year < 1920 || year > 2010) errors.birthYear = "Godina mora biti 1920–2010";
+
+    if (!data.address || data.address.trim().length < 5) errors.address = "Adresa minimalno 5 karaktera";
+
+    if (!data.city) errors.city = "Grad je obavezno polje";
+
+    if (!data.agree) errors.agree = "Potrebna potvrda";
+
+    return errors;
+  }
+
+  function applyBootstrapValidation(errors) {
+    ["firstname","lastname","gender","birthYear","address","city","agree"].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove("is-invalid");
+    });
+
+    Object.keys(errors).forEach(key => {
+      const el = document.getElementById(key);
+      if (el) el.classList.add("is-invalid");
+    });
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearServerError();
+
+    const data = {
+      firstname: document.getElementById("firstname").value,
+      lastname: document.getElementById("lastname").value,
+      gender: document.getElementById("gender").value,
+      birthYear: document.getElementById("birthYear").value,
+      address: document.getElementById("address").value,
+      city: document.getElementById("city").value,
+      agree: document.getElementById("agree").checked ? 1 : 0
+    };
+
+    const errors = validateJS(data);
+    applyBootstrapValidation(errors);
+
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Slanje";
+
+    try {
+      const res = await fetch("submit.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      const text = await res.text();
+let json;
+
+try {
+  json = JSON.parse(text);
+} catch (e) {
+  showServerError("Server nije vratio validan JSON." + text);
+  submitBtn.disabled = false;
+  submitBtn.textContent = "Pošalji";
+  return;
+}
+
+
+      if (!res.ok) {
+        const msg = json.error ? json.error : "Greška na serveru.";
+        showServerError(msg);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Pošalji";
+        return;
+      }
+
+      form.style.display = "none";
+      resultBox.style.display = "block";
+      sentValues.textContent = JSON.stringify(json.data, null, 2);
+
+    } catch (err) {
+      showServerError("Nije moguće poslati zahtev.");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Pošalji";
+    }
+  });
+</script>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    $(".my-slider").slick({
+      dots: true,
+      arrows: true,
+      autoplay: true,
+      autoplaySpeed: 2000,
+      infinite: true,
+      speed: 500
+    });
+  });
+</script>
+
+
+</body>
+</html>
